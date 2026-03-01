@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ポロンとチョロの ふわふわ星占い</title>
+  <style>
+    :root{
+      --bg1:#0b1020; --bg2:#151a33;
+      --card:#0f1730cc; --line:#ffffff22;
+      --text:#f6f2ff; --muted:#cdbfff;
+      --luck:#ffb37a; /* ラッキーカラーで上書き */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100svh;
+      font-family: ui-rounded, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 15%, #2b2c66 0%, transparent 60%),
+        radial-gradient(900px 600px at 80% 20%, #2a6b6b 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      display:flex; align-items:center; justify-content:center;
+      padding:18px;
+    }
+    .wrap{width:min(900px, 100%); display:grid; gap:14px}
+    header{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      padding:16px 18px; border:1px solid var(--line); border-radius:18px;
+      background:linear-gradient(180deg, #0f1730aa, #0f173066);
+      backdrop-filter: blur(10px);
+    }
+    .title{display:flex; flex-direction:column; gap:4px}
+    h1{margin:0; font-size:18px; letter-spacing:.04em}
+    .sub{color:var(--muted); font-size:12px; line-height:1.5}
+    .badge{
+      font-size:12px; padding:8px 10px; border-radius:999px;
+      border:1px solid var(--line);
+      background:#ffffff08;
+      white-space:nowrap;
+    }
+
+    .grid{display:grid; grid-template-columns: 1fr; gap:14px}
+    @media (min-width:900px){
+      .grid{grid-template-columns: 0.95fr 1.05fr}
+    }
+
+    .card{
+      padding:16px 18px; border:1px solid var(--line); border-radius:18px;
+      background:linear-gradient(180deg, var(--card), #0f173066);
+      backdrop-filter: blur(10px);
+    }
+
+    label{font-size:12px; color:var(--muted)}
+    input{
+      width:100%; margin-top:6px; padding:12px 12px;
+      border-radius:14px; border:1px solid var(--line);
+      background:#0a0f20; color:var(--text);
+      outline:none;
+    }
+    input:focus{border-color:#ffffff55}
+
+    .btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    button{
+      border:1px solid var(--line);
+      background:#ffffff10;
+      color:var(--text);
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.15s transform, .15s background;
+    }
+    button:hover{transform:translateY(-1px); background:#ffffff16}
+    .primary{
+      border-color:color-mix(in srgb, var(--luck) 60%, #ffffff 40%);
+      background:linear-gradient(180deg, color-mix(in srgb, var(--luck) 20%, transparent 80%), #ffffff08);
+    }
+    .ghost{background:#ffffff08}
+
+    /* right side top meta */
+    .resultTop{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      border:1px dashed #ffffff33;
+      background:#ffffff08;
+      padding:12px;
+      border-radius:16px;
+      margin-bottom:12px;
+    }
+    .fortuneTitle{margin:0; font-size:16px}
+    .meta{font-size:12px; color:var(--muted); line-height:1.5}
+
+    /* bars */
+    .bars{display:grid; gap:8px; margin:10px 0 14px}
+    .bar{
+      display:grid; grid-template-columns: 92px 1fr 40px; gap:10px; align-items:center;
+      font-size:12px;
+    }
+    .bar .k{color:var(--muted)}
+    .meter{
+      height:10px; border-radius:999px; border:1px solid var(--line);
+      background:#00000025; overflow:hidden;
+    }
+    .fill{height:100%; width:0%;}
+    .fill.a{background:linear-gradient(90deg, color-mix(in srgb, var(--luck) 90%, #ffffff 10%), #ffd6a8)}
+    .fill.b{background:linear-gradient(90deg, color-mix(in srgb, var(--luck) 35%, #9ee7ff 65%), #d7f7ff)}
+    .fill.c{background:linear-gradient(90deg, color-mix(in srgb, var(--luck) 35%, #b7ffb7 65%), #eaffea)}
+    .fill.d{background:linear-gradient(90deg, color-mix(in srgb, var(--luck) 45%, #f6a6ff 55%), #ffd2ff)}
+
+    /* chat */
+    .chat{
+      display:flex; flex-direction:column; gap:10px;
+      max-height: 520px; overflow:auto; padding-right:4px;
+      scroll-behavior:smooth;
+    }
+    .msg{display:flex; gap:10px; align-items:flex-start}
+    .avatar{
+      width:46px; height:46px; border-radius:50%;
+      border:2px solid var(--line);
+      box-shadow:0 8px 18px #00000030;
+      object-fit:cover;
+      flex:0 0 auto;
+    }
+    .bubble{
+      max-width: 560px;
+      padding:12px 12px;
+      border-radius:16px;
+      border:2px solid color-mix(in srgb, var(--luck) 70%, #ffffff 30%);
+      background:#ffffff10;
+      line-height:1.7;
+      animation: pop .18s ease-out;
+    }
+    .bubble .name{
+      font-size:12px; color:color-mix(in srgb, var(--luck) 70%, #ffffff 30%);
+      font-weight:900; letter-spacing:.05em;
+      margin-bottom:4px;
+    }
+    .bubble .small{color:var(--muted); font-size:12px; margin-top:8px}
+    .bubble .stars{font-size:16px; letter-spacing:.08em; color:var(--luck)}
+    .pillrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .pill{
+      font-size:12px;
+      border:1px solid var(--line);
+      background:#ffffff0a;
+      border-radius:999px;
+      padding:6px 10px;
+      display:inline-flex; gap:6px; align-items:center;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: var(--luck);
+      box-shadow:0 0 0 3px #ffffff10;
+    }
+    .footer{ text-align:center; font-size:12px; color:var(--muted); padding:8px 0 4px; }
+
+    @keyframes pop{
+      from{opacity:.0; transform:translateY(6px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>🔮 ポロンとチョロの ふわふわ星占い</h1>
+        <div class="sub">名前と気分を入れて、今日のメッセージを受け取ろう。<br>「今日の占い」は<b>日付＋名前</b>で毎日同じ結果になるよ。</div>
+      </div>
+      <div class="badge" id="todayBadge"></div>
+    </header>
+
+    <div class="grid">
+      <!-- left -->
+      <section class="card">
+        <div>
+          <label>あなたのニックネーム（任意）</label>
+          <input id="name" placeholder="例：ポロン / チョロ" />
+        </div>
+        <div style="margin-top:12px">
+          <label>今日の気分（ひとこと）</label>
+          <input id="mood" placeholder="例：ねむい / そわそわ / やる気 / もふりたい" />
+        </div>
+
+        <div class="btns">
+          <button class="primary" id="btnToday">今日の占いを見る</button>
+          <button class="ghost" id="btnRandom">ランダムに占う</button>
+          <button class="ghost" id="btnCopy">結果をコピー</button>
+          <button class="ghost" id="btnShare">共有</button>
+          <button class="ghost" id="btnClear">チャットを消す</button>
+        </div>
+      </section>
+
+      <!-- right -->
+      <section class="card">
+        <div class="resultTop">
+          <div>
+            <p class="fortuneTitle" id="fortuneTitle">—</p>
+            <div class="meta" id="meta">ボタンを押して占ってみてね</div>
+          </div>
+          <div class="meta" id="mode">—</div>
+        </div>
+
+        <div class="bars">
+          <div class="bar"><div class="k">全体運</div><div class="meter"><div class="fill a" id="g1"></div></div><div id="p1">0%</div></div>
+          <div class="bar"><div class="k">恋愛運</div><div class="meter"><div class="fill b" id="g2"></div></div><div id="p2">0%</div></div>
+          <div class="bar"><div class="k">仕事運</div><div class="meter"><div class="fill c" id="g3"></div></div><div id="p3">0%</div></div>
+          <div class="bar"><div class="k">金運</div><div class="meter"><div class="fill d" id="g4"></div></div><div id="p4">0%</div></div>
+        </div>
+
+        <div class="chat" id="chat"></div>
+        <div class="footer">作：美帆のポロン＆チョロ占い 🐾</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // ====== アイコン設定（ここだけ好みで変更OK）======
+    // 画像ファイルを同じ場所に置くなら：poron_icon.png / choro_icon.png
+    // 画像URLを使うなら：https://... を入れる
+    const ICON_PORON = "https://www.dropbox.com/scl/fi/mgxegrcq0iisfx27ukqjj/poron.png?rlkey=66xud0eikidn6zrb5olh0zl5r&st=6omrec4s&raw=1";
+    const ICON_CHORO = "https://www.dropbox.com/scl/fi/xlpfcedugx3qaxth5w1w1/choro.png?rlkey=62nmel6revh0bd0oyoz82ncgk&st=98lmrtwc&raw=1";
+
+    // イメージカラー
+    const COLOR_PORON = "#a78bfa"; // 紫
+    const COLOR_CHORO = "#f472b6"; // ピンク
+
+    // ===== utilities =====
+    const $ = (id)=>document.getElementById(id);
+
+    const todayStr = ()=>{
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      return `${y}-${m}-${day}`;
+    };
+
+    // seeded RNG (xorshift32)
+    function makeRng(seed){
+      let x = seed >>> 0;
+      return function(){
+        x ^= x << 13; x >>>= 0;
+        x ^= x >> 17; x >>>= 0;
+        x ^= x << 5;  x >>>= 0;
+        return (x >>> 0) / 4294967296;
+      };
+    }
+    function hash32(str){
+      // FNV-1a
+      let h = 2166136261 >>> 0;
+      for(let i=0;i<str.length;i++){
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+    function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+    // ====== 運勢（凶なし） ======
+    const fortunes = [
+      {title:"大吉：ふわっと追い風の日", weight: 18},
+      {title:"中吉：小さな芽が伸びる日", weight: 22},
+      {title:"吉：整えるほど強くなる日", weight: 28},
+      {title:"小吉：ゆっくりで大丈夫な日", weight: 22},
+      {title:"末吉：守りが効く日", weight: 10},
+    ];
+    function weightedPick(rng, arr){
+      const total = arr.reduce((s,a)=>s+a.weight,0);
+      let r = rng()*total;
+      for(const a of arr){
+        r -= a.weight;
+        if(r <= 0) return a;
+      }
+      return arr[arr.length-1];
+    }
+
+    // ====== ラッキーカラー ======
+    const luckyColors = [
+      {name:"ラベンダー", hex:"#a78bfa"},
+      {name:"さくらピンク", hex:"#f472b6"},
+      {name:"ミント", hex:"#34d399"},
+      {name:"スカイブルー", hex:"#60a5fa"},
+      {name:"ハニー", hex:"#fbbf24"},
+      {name:"コーラル", hex:"#ff8fab"},
+      {name:"アイス", hex:"#9ee7ff"},
+    ];
+
+    const luckyActions = [
+      "あったかい飲み物を一口",
+      "空を見上げて深呼吸×3",
+      "机の上を1分だけ整える",
+      "「できたこと」を3つ数える",
+      "5分だけ散歩（窓を開けるだけでもOK）",
+      "メモに“ひとつだけ”書く",
+      "やらないことを1つ決める",
+      "肩を回して力を抜く",
+      "水を飲む（体が運気の土台）",
+      "好きな香りを嗅ぐ",
+    ];
+
+    // ====== 名言 50 ======
+    const meigen = [
+      "小さな一歩は、未来の大きな橋になる。",
+      "できることからでいい。今日のあなたが一番えらい。",
+      "迷うのは、前に進みたい証拠。",
+      "続ける人が、最後にいちばん強い。",
+      "静かな努力は、ちゃんと光る。",
+      "深呼吸できたら、それだけで今日は合格。",
+      "いまの気持ちを否定しない。それが回復の入口。",
+      "変わりたいと思った瞬間から、もう変わってる。",
+      "完璧より、前進。",
+      "今日のあなたの優しさが、明日を守る。",
+      "遅くてもいい。止まらなければ進んでる。",
+      "小さく始めるのは、賢い作戦。",
+      "休むのも、ちゃんと前進の一部。",
+      "できない日があっても、あなたの価値は減らない。",
+      "心が軽くなるほうを選んでいい。",
+      "比べなくていい。あなたのペースがいちばん。",
+      "今日の“ひとつ”が、明日の“ふたつ”になる。",
+      "好きなものは、あなたを助ける味方。",
+      "焦りは熱。落ち着きは光。",
+      "小さな成功を集めると、人生が変わる。",
+      "自分にやさしい人が、いちばん強い。",
+      "守れたら勝ち。整えたら上出来。",
+      "気づけた時点で、もう前進。",
+      "迷ったら、まず体をあたためる。",
+      "あなたの努力は、ちゃんと積み立てられている。",
+      "今日は“ほどほど”でいい日もある。",
+      "大丈夫は作れる。ひとつずつ。",
+      "いまのあなたに必要なのは、責めないこと。",
+      "小さくても、光るほうへ。",
+      "やる気は後からついてくる。",
+      "一歩の質より、一歩の存在。",
+      "“できた”に気づく目が、未来を育てる。",
+      "心が静かなら、答えは見つかる。",
+      "頑張れない日も、あなたはあなた。",
+      "今日は整える日。明日は伸びる日。",
+      "あなたの優しさは、才能。",
+      "不安は悪者じゃない。守ろうとしてるだけ。",
+      "大切なのは、戻ってこれる場所。",
+      "大きく変えなくていい。少しでいい。",
+      "今日できることは、今日の分だけ。",
+      "心の声を聞ける人は、ちゃんと幸せになれる。",
+      "少しの勇気が、景色を変える。",
+      "迷いは、選べる自由がある証拠。",
+      "あなたの“好き”は、未来の燃料。",
+      "いまは途中。途中には価値がある。",
+      "幸せは、気づいた回数で増える。",
+      "どんな日も、あなたの味方はいる（あなた自身も）。",
+      "大丈夫、ちゃんと巡っていく。",
+      "今日を生きた、それが一番の成果。",
+      "やさしく進もう。ちゃんと届く。",
+    ];
+
+    // ====== ゆる和歌 50（オリジナル＋意味） ======
+    const yuruwaka = [
+      {t:"ほしひかる\nきょうのわたしは\nまだとちゅう\nゆっくりあるけば\nちゃんとめぐるよ", m:"焦らなくて大丈夫。あなたの歩幅で進めば、ちゃんと巡り会える。"},
+      {t:"よるふかく\nこころのこえが\nおおきいとき\nあたたかいもの\nのみこむちから", m:"不安が大きい夜は、まず体をあたためて心を守ろう。"},
+      {t:"あさのそら\nまぶしすぎても\nめをとじて\nひといきつけば\nまたひらけるよ", m:"眩しい日も無理しない。呼吸で整えれば、また進める。"},
+      {t:"ちいさなね\nできたをひろう\nゆびさきで\nきょうのわたしを\nだいじにできる", m:"小さな“できた”を拾うと、自分を大切にできる。"},
+      {t:"くものすきま\nひかりこぼれて\nてをのばす\nちいさなきせきも\nちゃんとわたしの", m:"小さな幸せも、ちゃんとあなたのもの。"},
+      {t:"よるがきて\nこころしずまり\nまたあした\nほしはいつでも\nみかただよ", m:"不安な夜も大丈夫。星はいつも味方。"},
+      {t:"ためいきも\nそらにまかせて\nながしたら\nすこしのこえが\nやさしくなるよ", m:"ため息は悪くない。吐ききると声がやわらぐ。"},
+      {t:"ひとつだけ\nきょうのやること\nきめたなら\nそれがいちばん\nつよいまほう", m:"やることを絞るのは強さ。"},
+      {t:"あたためて\nてのひらのなか\nまもりたい\nわたしのこころ\nちいさなひかり", m:"守りたい気持ちは光。まず自分をあたためよう。"},
+      {t:"つかれたら\nやすむをえらぶ\nそのゆうき\nあすのわたしを\nちゃんとたすける", m:"休む勇気は明日の味方。"},
+      {t:"あめのひは\nねむりのふちで\nゆれている\nむりにすすまず\nぬくもりえらぶ", m:"雨の日は省エネでOK。ぬくもり優先。"},
+      {t:"まよいみち\nそれでもあるく\nくつおとが\nいつかのわたしに\nえがおをつくる", m:"迷いながらの足音が、未来の笑顔になる。"},
+      {t:"いまはまだ\nみえないさきも\nあるけれど\nほしのならびは\nきょうもきれいで", m:"先が見えなくても、今日の景色に美しさはある。"},
+      {t:"ふわりふわ\nことばをえらぶ\nくちもとで\nやさしいきょうを\nつくっていける", m:"言葉の選び方で、今日の優しさは作れる。"},
+      {t:"なみだって\nこころのそうじ\nだいじょうぶ\nこぼれたぶんだけ\nひかりがはいる", m:"涙は掃除。こぼれた分だけ光が入る。"},
+      {t:"ひとりでも\nひとりじゃないと\nおもえたら\nそのおもいだけ\nもうあったかい", m:"“味方がいる”と思えた瞬間に温かさが生まれる。"},
+      {t:"やるきってね\nおそくきてもね\nいいんだよ\nさきにいっぽを\nおいておけばね", m:"やる気は後からくる。先に一歩置いておけばOK。"},
+      {t:"すこしずつ\nかたづくせかい\nみていると\nこころのなかも\nすこしすむんだ", m:"外が整うと心も澄む。"},
+      {t:"ほしのいろ\nきょうはどれかな\nえらぶとき\nわたしのきもちも\nいっしょにえらぶ", m:"色を選ぶのは、気持ちを選び直すこと。"},
+      {t:"こわいとき\nこわいっていえる\nそのつよさ\nちゃんとわたしを\nまもってくれる", m:"怖いと言えるのは強さ。自分を守れる。"},
+      {t:"よるのまど\nうつるわたしに\nいうことは\nきょうもよくやった\nそれでいいよと", m:"自分に“よくやった”と言えたら十分。"},
+      {t:"ちいさくね\nはじめることが\nだいじだと\nほしがそっとね\nおしえてくれる", m:"小さく始めるのが最強のコツ。"},
+      {t:"やさしさは\nへらないつみき\nひとつずつ\nきょうもだれかの\nあしたをつくる", m:"優しさは積み立て。明日を作る。"},
+      {t:"あさごはん\nたべられたなら\nほらかちだ\nからだのげんきが\nうんをつれてく", m:"体を整えると運も整う。"},
+      {t:"おそくても\nすすんでいれば\nだいじょうぶ\nあるいてきたぶん\nほしはみている", m:"歩いた分、ちゃんと見守られてる。"},
+      {t:"ひかりより\nまぶしいこころ\nあるんだよ\nきょうをいきぬく\nそのいとなみが", m:"生き抜くこと自体が光。"},
+      {t:"ふゆのそら\nくちびるかわく\nそんなひは\nあたたかいおちゃ\nひとくちのしあわせ", m:"小さな温かさが、今日を支える。"},
+      {t:"しずけさを\nえらんだじぶんに\nまるをつけ\nそうしてこころは\nまたもどってく", m:"静けさを選ぶと、心は戻ってくる。"},
+      {t:"ひとつだけ\nやめるをえらぶ\nそれだけで\nきょうのからだが\nかるくなるんだ", m:"やめる選択で軽くなる。"},
+      {t:"にじむそら\nきょうはきょうだけ\nあるからね\nていねいにそっと\nあるけばいいんだ", m:"今日に集中すればいい。"},
+      {t:"うまくいかず\nふとむねいたい\nそんなとき\nあたためるのは\nこころよりさき", m:"まず体をあたためるのが近道。"},
+      {t:"ほしひとつ\nみつけたわたし\nえらいんだ\nみえないよろこび\nみつけるちから", m:"気づける力が才能。"},
+      {t:"やることを\nへらしたぶんだけ\nよゆうでき\nそのよゆうから\nえがおがうまれる", m:"余裕は笑顔を生む。"},
+      {t:"まいにちを\nぜんぶがんばる\nひつようは\nほんとはないと\nそらがいってる", m:"毎日全力じゃなくていい。"},
+      {t:"いそがしさ\nおいていけたら\nそのさきに\nほんとうのこえが\nきこえてくるよ", m:"忙しさを手放すと本音が聞こえる。"},
+      {t:"ころんでも\nいたみをしって\nやさしくなる\nそんなわたしは\nちょっとすてきだ", m:"痛みは優しさに変わる。"},
+      {t:"よるのなか\nきょうのつかれを\nほどくよう\nゆっくりまばたき\nほしをしまおう", m:"今日の疲れをほどいて休もう。"},
+      {t:"ほんのすこし\nよくなったこと\nおぼえてる\nそのきろくがね\nわたしをたすける", m:"小さな改善の記録が助けになる。"},
+      {t:"ひとりぶん\nできたをかぞえ\nあつめたら\nきょうのわたしは\nおもったよりも", m:"できたを数えると自己評価が戻る。"},
+      {t:"やさしさを\nそとへだすまえ\nじぶんへと\nひとさじいれて\nからでいいんだ", m:"自分に優しさを先に。"},
+      {t:"こころってね\nふわふわゆれる\nものだから\nゆれたぶんだけ\nだいじにしよう", m:"揺れる心は自然。大切に扱おう。"},
+      {t:"ねむいなら\nねむいといって\nまるにして\nからだがいうこと\nまずきいてみる", m:"体の声を聞くのが正解の日もある。"},
+      {t:"こわいけど\nすこしだけでも\nやれたなら\nそのすこしこそ\nきょうのだいじ", m:"少しできた、それが今日の勝ち。"},
+      {t:"あたらしい\nはじまりじゃなく\nきょうだけを\nちいさくきれいに\nするのもいいね", m:"大きな変化より、今日を整える。"},
+      {t:"あさのまど\nひかりがさした\nそれだけで\nなんだかこころが\nちょっとすすんだ", m:"光を見るだけで心は進む。"},
+      {t:"うまくいく\nひもあるけれど\nないひもね\nそれでもわたしは\nここにいるんだ", m:"うまくいかない日も“いる”ことが価値。"},
+      {t:"あせりってね\nはやくしたいの\nあいのかたち\nだからやさしく\nほどいてあげる", m:"焦りは愛。やさしく解いていい。"},
+      {t:"ほしをみて\nわたしのいちを\nたしかめる\nきょうはここから\nあるけばいいんだ", m:"今の位置が分かれば十分。"},
+      {t:"おだやかに\nいきるえらびを\nしたならば\nそのひはそれで\nだいせいこうだ", m:"穏やかに過ごせたら大成功。"},
+      {t:"ちいさなね\nありがとうってね\nつぶやけば\nこころのそらに\nあさがひらくよ", m:"ありがとうは心の夜明け。"},
+      {t:"またあした\nまたあしたって\nいえること\nそれがいちばん\nつよいきぼうだ", m:"“また明日”と言えるのが希望。"},
+    ];
+
+    // もふ語録（軽い締め）
+    const mofu = [
+      "ポロン：いける！まず深呼吸してからね！",
+      "チョロ：こわかったら、ゆっくりでいいよ…",
+      "ポロン：今日は“ひとつでいい”の日！",
+      "チョロ：大丈夫、守れたら勝ち…！",
+      "ポロン：やったぶんだけ、ちゃんと前だよ！",
+      "チョロ：今日は自分にやさしくしてね…",
+    ];
+
+    // mood keyword mapping（軽め）
+    const moodTags = [
+      {k:["ねむ","眠"], tag:"rest"},
+      {k:["しんど","つかれ","疲"], tag:"rest"},
+      {k:["そわ","不安","こわ","怖"], tag:"anx"},
+      {k:["いら","怒"], tag:"ang"},
+      {k:["やる気","がんば","頑張"], tag:"go"},
+      {k:["もふ","癒","いや"], tag:"soft"},
+      {k:["お金","金"], tag:"money"},
+      {k:["恋","好き"], tag:"love"},
+      {k:["仕事","しごと"], tag:"work"},
+    ];
+    function detectTag(mood){
+      const s = (mood||"").trim();
+      if(!s) return "none";
+      for(const it of moodTags){
+        if(it.k.some(x=>s.includes(x))) return it.tag;
+      }
+      return "none";
+    }
+    function pickByTag(rng, tag, list){
+      if(tag==="none") return list[Math.floor(rng()*list.length)];
+      const bias = {
+        rest: 0.10, anx: 0.25, ang: 0.45, go: 0.62, soft: 0.80, money: 0.55, love: 0.78, work: 0.58
+      }[tag] ?? 0.5;
+      const u = clamp((rng()+rng()+rng())/3, 0, 1);
+      const x = clamp((u*0.6 + bias*0.4), 0, 0.999999);
+      return list[Math.floor(x*list.length)];
+    }
+
+    function setLuckyColor(hex){
+      document.documentElement.style.setProperty("--luck", hex);
+    }
+
+    function makeAvatar(type){
+      const img = document.createElement("img");
+      img.className = "avatar";
+      img.alt = type === "poron" ? "ポロン" : "チョロ";
+      img.src = (type === "poron") ? ICON_PORON : ICON_CHORO;
+      img.style.borderColor = (type === "poron") ? COLOR_PORON : COLOR_CHORO;
+      return img;
+    }
+
+    function addChat(type, speakerName, html){
+      const row = document.createElement("div");
+      row.className = "msg " + type;
+
+      const avatar = makeAvatar(type);
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.innerHTML = `<div class="name">${speakerName}</div>${html}`;
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+
+      const chat = $("chat");
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function escapeHtml(s){
+      return (s||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    }
+
+    function renderBars(p1,p2,p3,p4){
+      const bars = [p1,p2,p3,p4];
+      ["g1","g2","g3","g4"].forEach((id,i)=>{ $(id).style.width = bars[i] + "%"; });
+      ["p1","p2","p3","p4"].forEach((id,i)=>{ $(id).textContent = bars[i] + "%"; });
+    }
+
+    function makeOutput(mode){
+      const name = $("name").value.trim();
+      const mood = $("mood").value.trim();
+      const tag = detectTag(mood);
+
+      const seedBase = mode==="today"
+        ? `${todayStr()}|${name || "no-name"}`
+        : `${Date.now()}|${Math.random()}|${name || "no-name"}`;
+
+      const rng = makeRng(hash32(seedBase));
+
+      const fortune = weightedPick(rng, fortunes);
+      const color = luckyColors[Math.floor(rng()*luckyColors.length)];
+      const stars = 1 + Math.floor(rng()*5);
+      const action = pickByTag(rng, tag, luckyActions);
+
+      const wordMode = rng() < 0.52 ? "waka" : "meigen";
+      const chosenWaka = pickByTag(rng, tag, yuruwaka);
+      const chosenMei = pickByTag(rng, tag, meigen);
+      const chosenMofu = mofu[Math.floor(rng()*mofu.length)];
+
+      // bars (毎日 or ランダムに応じて変化)
+      const p1 = Math.floor(55 + rng()*45);
+      const p2 = Math.floor(40 + rng()*60);
+      const p3 = Math.floor(45 + rng()*55);
+      const p4 = Math.floor(35 + rng()*65);
+
+      const moodTxt = mood ? `今日の気分：「${escapeHtml(mood)}」` : "今日の気分：（未入力）";
+      const poronLine = (()=>{
+        if(tag==="go") return "よーし！今日は“ひとつだけ”決めて、サクッと行こ！";
+        if(tag==="rest") return "今日は回復も立派な予定！無理しないのが正解だよ。";
+        if(tag==="anx") return "不安でもOK！不安のままでも、進めるやり方がある！";
+        if(tag==="money") return "お金のことは“整理”が勝ち！まず1個だけ整えよ！";
+        if(tag==="work") return "仕事運は“段取り”で上がる！小さく切ろう！";
+        if(tag==="love") return "恋は“自分にやさしい”が最優先！それが一番効く！";
+        return "いけるいける！まず深呼吸してから、いっこだけ動こ！";
+      })();
+
+      const choroLine = (()=>{
+        if(tag==="go") return "すごい…！でも、無理しすぎないでね…休憩も入れて…！";
+        if(tag==="rest") return "休めるって、えらい…守れたら勝ち…！";
+        if(tag==="anx") return "こわいときは…小さく小さくでいいよ…一緒に…";
+        if(tag==="ang") return "イライラしても…自然だよ…まず体をあっためよう…";
+        if(tag==="money") return "数字がこわかったら…“見える化”だけでも…前進…！";
+        if(tag==="work") return "今日は…ひとつ終わらせたら…自分を褒めて…！";
+        if(tag==="love") return "やさしくできない日も…それでも大丈夫…";
+        return "ゆっくりでいいよ…ちゃんと進んでるから…";
+      })();
+
+      return { mode, fortune, color, stars, action, wordMode, chosenWaka, chosenMei, chosenMofu, moodTxt, poronLine, choroLine, name, tag, p1,p2,p3,p4 };
+    }
+
+    function render(mode){
+      const out = makeOutput(mode);
+      setLuckyColor(out.color.hex);
+
+      $("fortuneTitle").textContent = out.fortune.title;
+      $("meta").textContent = `日付：${todayStr()} / ニックネーム：${out.name || "（なし）"} / ${out.mood ? "気分あり" : "気分なし"}`;
+      $("mode").textContent = (mode==="today") ? "今日の占い" : "ランダム";
+
+      renderBars(out.p1,out.p2,out.p3,out.p4);
+
+      const chat = $("chat");
+      chat.innerHTML = "";
+
+      addChat("poron", "ポロン", `
+        <div>${out.moodTxt}</div>
+        <div style="margin-top:8px">${escapeHtml(out.poronLine)}</div>
+        <div class="small" style="margin-top:10px"><b>${escapeHtml(out.fortune.title)}</b></div>
+        <div class="stars" style="margin-top:6px">⭐️${"⭐️".repeat(out.stars-1)}</div>
+      `);
+
+      addChat("choro", "チョロ", `
+        <div>${escapeHtml(out.choroLine)}</div>
+        <div class="pillrow">
+          <span class="pill"><span class="dot"></span>ラッキーカラー：<b>${escapeHtml(out.color.name)}</b></span>
+          <span class="pill">🐾 ラッキー行動：<b>${escapeHtml(out.action)}</b></span>
+        </div>
+      `);
+
+      if(out.wordMode === "waka"){
+        const wakaHtml = escapeHtml(out.chosenWaka.t).replaceAll("\n","<br>");
+        addChat("poron", "今日のことば（ゆる和歌）", `
+          <div style="font-weight:900; color:var(--luck)">${wakaHtml}</div>
+          <div class="small">意味：${escapeHtml(out.chosenWaka.m)}</div>
+        `);
+      }else{
+        addChat("poron", "今日のことば（名言）", `
+          <div style="font-weight:900; color:var(--luck)">「${escapeHtml(out.chosenMei)}」</div>
+          <div class="small">今日の一歩：${escapeHtml(out.action)}（これでOK）</div>
+        `);
+      }
+
+      addChat("choro", "おまけ", `
+        <div>${escapeHtml(out.chosenMofu)}</div>
+        <div class="small">守れたら勝ち。進めたら上出来。今日もえらい。</div>
+      `);
+    }
+
+    function currentText(){
+      const lines = [];
+      lines.push("【ポロンとチョロの ふわふわ星占い】");
+      lines.push($("fortuneTitle").textContent);
+      lines.push($("meta").textContent);
+      lines.push($("mode").textContent);
+      lines.push("");
+      const bubbles = document.querySelectorAll(".bubble");
+      bubbles.forEach(b=>{
+        const name = b.querySelector(".name")?.textContent || "";
+        const text = b.textContent || "";
+        lines.push("[" + name + "]");
+        lines.push(text.trim());
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    $("todayBadge").textContent = `今日：${todayStr()}`;
+
+    $("btnToday").addEventListener("click", ()=> render("today"));
+    $("btnRandom").addEventListener("click", ()=> render("random"));
+
+    $("btnCopy").addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(currentText());
+        $("meta").textContent = $("meta").textContent + " / ✅コピーしたよ";
+      }catch(e){
+        $("meta").textContent = $("meta").textContent + " / ⚠️コピーできなかった";
+      }
+    });
+
+    $("btnShare").addEventListener("click", async ()=>{
+      const text = currentText();
+      if(navigator.share){
+        try{
+          await navigator.share({ title:"ふわふわ星占い", text });
+        }catch(e){}
+      }else{
+        // share非対応ブラウザ向け：コピーに誘導
+        try{
+          await navigator.clipboard.writeText(text);
+          $("meta").textContent = $("meta").textContent + " / 📣共有非対応→コピーしたよ";
+        }catch(e){
+          $("meta").textContent = $("meta").textContent + " / 📣共有非対応（コピーも不可）";
+        }
+      }
+    });
+
+    $("btnClear").addEventListener("click", ()=>{
+      $("chat").innerHTML = "";
+      $("fortuneTitle").textContent = "—";
+      $("meta").textContent = "ボタンを押して占ってみてね";
+      $("mode").textContent = "—";
+      renderBars(0,0,0,0);
+    });
+
+    // 初期ゲージ
+    renderBars(0,0,0,0);
+  </script>
+</body>
+</html>
